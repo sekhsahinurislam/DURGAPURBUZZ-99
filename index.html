@@ -1050,10 +1050,19 @@ async function loadPublic(){
  // Read each collection independently so one empty/denied collection cannot hide all content.
  const readPublished=async(col)=>{try{const snap=await db.collection(col).where('status','==','published').get();return snap.docs.map(d=>({id:d.id,...d.data()}));}catch(err){console.error('Firestore read failed for '+col+':',err);return [];}};
  const keys=Object.keys(sections);
- await Promise.all(keys.map(async k=>{cache[k]=await readPublished(sections[k].col);})); cache.featuredItems=await readPublished('featuredItems'); await loadEvents(); await loadPridePublic();
- // Backward compatibility: keep showing articles saved in the original /news collection.
- // No migration or deletion is performed; old documents are adapted for the Guides/Blogs cards.
- const legacyNews=await readPublished('news');
+ // Start independent Firestore reads together, rather than in successive network rounds.
+ const sectionReads=Promise.all(keys.map(async k=>{cache[k]=await readPublished(sections[k].col);}));
+ const featuredRead=readPublished('featuredItems').then(items=>{cache.featuredItems=items;});
+ const eventsRead=loadEvents();
+ const prideRead=loadPridePublic();
+ const legacyRead=readPublished('news');
+ const settingsRead=(async()=>{try{const ss=await db.collection('site').doc('settings').get();settings=ss.exists?ss.data():{};}catch(err){console.error('Website settings read failed:',err);settings={};}applySettings();renderManagedQuickCards();})();
+ const socialRead=loadSocialPosts();
+ await Promise.all([sectionReads,featuredRead,settingsRead]);
+ renderGrid('toolsGrid',activeItems('tools'),'⚙️','এখনও কোনো Tool যোগ করা হয়নি।');
+ renderFeaturedHome();
+ renderNotices('notices','noticeList');
+ const legacyNews=await legacyRead;
  const legacyBlogItems=legacyNews.map(x=>({
    ...x, __legacyNews:true, title:x.title||x.headline||'Untitled',
    description:x.description||x.excerpt||(typeof x.body==='string'?x.body.replace(/<[^>]*>/g,' ').slice(0,220):''),
@@ -1062,11 +1071,7 @@ async function loadPublic(){
    url:x.url||x.articleUrl||'', dateLabel:x.dateLabel||x.date||''
  }));
  cache.blogs=[...(cache.blogs||[]),...legacyBlogItems];
- try{const ss=await db.collection('site').doc('settings').get();settings=ss.exists?ss.data():{};}catch(err){console.error('Website settings read failed:',err);settings={};}
- applySettings();renderManagedQuickCards();
-  renderGrid('toolsGrid',activeItems('tools'),'⚙️','এখনও কোনো Tool যোগ করা হয়নি।');
-   renderFeaturedHome();
-  renderNotices('notices','noticeList');await loadSocialPosts();
+ await Promise.all([eventsRead,prideRead,socialRead]);
  // Dashboard counters are optional in some page layouts. Never let a missing
  // counter element turn a successful Firestore save into a false save error.
  const counters={statServices:activeItems('services').length,statTools:activeItems('tools').length,statBusinesses:activeItems('businesses').length,statGovernment:activeItems('government').length,statForms:activeItems('forms').length,statEvents:(cache.events||[]).filter(x=>x.status==='published').length};

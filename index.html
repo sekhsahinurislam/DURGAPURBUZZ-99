@@ -1615,7 +1615,7 @@ for(const [p,load,edit] of [['di',loadDirectoryListingAdmin,editDirectoryListing
 (function(){
  const nav=document.getElementById('dbBottomNav');
  function active(k){nav.querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.dbNav===k);if(b.dataset.dbNav===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
- function clearLink(){const u=new URL(location.href);u.searchParams.delete('event');u.hash='';history.replaceState(null,'',u);eventDeepLinkHandled=true;}
+ function clearLink(){const u=new URL(location.href);u.searchParams.delete('event');u.searchParams.delete('listing');u.hash='';history.replaceState(null,'',u);eventDeepLinkHandled=true;}
  function exitDirectory(){const el=$('directoryExplorer');if(el&&el.style.display!=='none'){el.style.display='none';document.body.style.overflow='';directoryTrail=[];hideDirectoryFab();}}
  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-db-nav]');if(!b)return;const k=b.dataset.dbNav;clearLink();exitDirectory();if(!$('developerPage').classList.contains('hidden'))closeDeveloperPage();active(k);
  if(k==='home')window.scrollTo({top:0,behavior:'smooth'});
@@ -1626,7 +1626,30 @@ for(const [p,load,edit] of [['di',loadDirectoryListingAdmin,editDirectoryListing
  if(new URLSearchParams(location.search).get('event')||location.hash==='#events')active('events');else active('home');
  window.addEventListener('popstate',()=>{if($('directoryExplorer').style.display==='none')active('home')});
 })();
-</script></body></html>
+</script>
+<style>
+.db-share-wrap{position:relative;min-width:0;display:flex;align-items:stretch}.db-share-wrap>.directory-person-card{width:100%;padding-right:36px!important}.db-share-wrap>.pride-card,.db-share-wrap>.featured-article-card,.db-share-wrap>.card{width:100%}.db-share-wrap>.db-list-share,.directory-detail-card>.db-list-share{position:absolute;top:7px;right:7px;z-index:2}.directory-detail-card{position:relative}.db-list-share{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:5px;border:1px solid #dce8e3;border-radius:9px;background:#fff;color:#17634d;cursor:pointer;flex-shrink:0}.db-list-share svg{width:15px;height:15px;pointer-events:none}.db-share-wrap>.pride-card{padding-right:32px}.db-share-wrap>.featured-article-card,.db-share-wrap>.card{padding-right:34px}.db-share-detail{margin:8px 0}
+</style><script>
+(function(){
+ const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>';
+ function button(source,id,title){const b=document.createElement('button');b.type='button';b.className='db-list-share';b.title='Share';b.setAttribute('aria-label','শেয়ার করুন');b.innerHTML=icon;b.onclick=async e=>{e.preventDefault();e.stopPropagation();const u=new URL(location.origin+location.pathname);u.searchParams.set('listing',source+':'+id);try{if(navigator.share){await navigator.share({title:title||'Durgapur Buzz',url:u.href});return;}}catch(err){if(err.name==='AbortError')return;}try{await navigator.clipboard.writeText(u.href);toast('লিংক কপি হয়েছে');}catch(err){window.prompt('লিংক কপি করুন',u.href);}};return b;}
+ function wrap(el,source,id,title){if(!el||!id||el.parentElement.classList.contains('db-share-wrap'))return;const w=document.createElement('div');w.className='db-share-wrap';el.before(w);w.append(el,button(source,id,title));}
+ const renderDir=renderDirectoryExplorer;renderDirectoryExplorer=function(){renderDir();if(dbDirectoryPending)return;const cur=directoryTrail.at(-1),grid=$('directoryExplorerGrid');if(!cur||!grid)return;if(cur.kind==='detail'){const x=cur.item,el=grid.querySelector('.directory-detail-card');if(x&&el)el.append(button(x.sourceCollection,x.id,x.title));return;}grid.querySelectorAll('.directory-person-card').forEach(el=>{const m=(el.getAttribute('onclick')||'').match(/openDirectoryItemDetails\('([^']+)'\)/);if(!m)return;const [source,id]=m[1].split(':');const x=directoryListingCache.find(v=>v.sourceCollection===source&&v.id===id);if(x)wrap(el,source,id,x.title);});};
+ function decorate(host,selector,fn,source,items){$(host)?.querySelectorAll(selector).forEach(el=>{const m=(el.getAttribute('onclick')||'').match(new RegExp(fn+"\\('([^']+)'\\)"));const x=m&&items.find(v=>v.id===m[1]);if(x)wrap(el,source,x.id,x.title||x.name);});}
+ const rp=renderPrideHome;renderPrideHome=function(){rp();for(const h of ['prideRowTop','prideRowBottom'])decorate(h,'.pride-card','openPrideItem','pridePeople',prideItems||[]);};
+ const rf=renderFeaturedHome;renderFeaturedHome=function(){rf();decorate('featuredHomeGrid','.featured-article-card','openFeaturedArticle','featuredItems',cache.featuredItems||[]);};
+ function modalShare(source,id,title){$('dbModalShare')?.remove();const b=button(source,id,title);b.id='dbModalShare';b.classList.add('db-share-detail');$('detailTitle').after(b);}
+ const op=openPrideItem;openPrideItem=function(id){op(id);const x=prideItems.find(v=>v.id===id);if(x)modalShare('pridePeople',id,x.name);};
+ const of=openFeaturedArticle;openFeaturedArticle=function(id){of(id);const x=(cache.featuredItems||[]).find(v=>v.id===id);if(x)modalShare('featuredItems',id,x.title);};
+ const od=openItemDetail;openItemDetail=function(encoded){$('dbModalShare')?.remove();od(encoded);};
+ async function openSharedListing(){const token=new URLSearchParams(location.search).get('listing');if(!token)return;const [source,id,...rest]=token.split(':');if(rest.length||!id||!['directoryItems','directDirectoryItems','pridePeople','featuredItems'].includes(source))return;try{if(source==='pridePeople'||source==='featuredItems'){const snap=await db.collection(source).where('status','==','published').get();const doc=snap.docs.find(d=>d.id===id);if(!doc){toast('তথ্য উপলব্ধ নেই');return;}const x={id:doc.id,...doc.data()};if(source==='pridePeople'){if(!prideItems.some(v=>v.id===id))prideItems.push(x);openPrideItem(id);}else{cache.featuredItems=cache.featuredItems||[];if(!cache.featuredItems.some(v=>v.id===id))cache.featuredItems.push(x);openFeaturedArticle(id);}return;}
+ $('directoryExplorer').style.display='block';document.body.style.overflow='hidden';$('directoryExplorerTitle').textContent='লোড হচ্ছে...';dbDirectoryPending=true;dbSkeleton('directoryExplorerGrid',3,'compact','directory-sub-card');await Promise.all([getDirectoryData(),loadCardDisplay()]);dbDirectoryPending=false;const x=directoryListingCache.find(v=>v.sourceCollection===source&&v.id===id&&v.status==='published');if(!x){$('directoryExplorerGrid').innerHTML='<div class="empty">তথ্য উপলব্ধ নেই</div>';return;}
+ let parent=source==='directDirectoryItems'?'main:'+x.mainCardKey:x.parentId,chain=[],seen=new Set();while(parent&&!parent.startsWith('main:')&&!seen.has(parent)){seen.add(parent);const c=directoryTreeCache.find(v=>v.id===parent);if(!c)break;chain.unshift({id:c.id,title:c.title,kind:'category'});parent=c.parentId;}const key=(parent||'').replace(/^main:/,'');const card=[...managedCards(1),...managedCards(2)].find(c=>(c.key||slugKey(c.search||c.title))===key);directoryTrail=[{id:parent||'main:'+key,title:card?.title||'বিভাগ',kind:'main',direct:source==='directDirectoryItems'},...chain];for(let i=1;i<=directoryTrail.length;i++)pushDirectoryHistory(i);showDirectoryFab();openDirectoryItemDetails(source+':'+id);
+ }catch(e){dbDirectoryPending=false;const g=$('directoryExplorerGrid');if($('directoryExplorer').style.display!=='none')g.innerHTML='<div class="empty">তথ্য লোড করা যায়নি। আবার চেষ্টা করুন।</div>';else toast('তথ্য লোড করা যায়নি');}}
+ document.addEventListener('DOMContentLoaded',openSharedListing,{once:true});
+})();
+</script>
+</body></html>
 
 <style>
 /* Header and clean image-only hero slider */

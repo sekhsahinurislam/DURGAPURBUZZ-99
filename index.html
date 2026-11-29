@@ -1900,3 +1900,7 @@ html{scroll-padding-top:var(--db-header-height,70px)}
 </style><script>
 (()=>{const nav=document.querySelector('body > nav.nav');if(!nav)return;const spacer=document.createElement('div');spacer.id='dbHeaderSpacer';spacer.setAttribute('aria-hidden','true');nav.after(spacer);const sync=()=>{const h=nav.getBoundingClientRect().height;spacer.style.height=h+'px';document.documentElement.style.setProperty('--db-header-height',h+'px')};sync();window.addEventListener('resize',sync);if(window.ResizeObserver)new ResizeObserver(sync).observe(nav)})();
 </script>
+<style id="db-admin-bottom-only">
+#hamburgerMenu.site-menu{height:calc(100dvh - 64px - env(safe-area-inset-bottom, 0px))!important;bottom:calc(64px + env(safe-area-inset-bottom, 0px))!important}
+#hamburgerMenu.site-menu > .navadmin{margin-top:auto!important;flex-shrink:0}
+</style>

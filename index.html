@@ -1849,14 +1849,31 @@ body > nav.nav{position:sticky!important;top:0!important;z-index:40}
 #mainNav .hamburger-trigger,#mainNav .dots-trigger{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
 #mainNav .hamburger-trigger span{background:#fff!important;box-shadow:none!important}
 #mainNav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#mainNav .navbrand h1{font-size:clamp(21.6px,2.88vw,30px)!important;line-height:1.25!important;white-space:nowrap;max-width:100%;color:#fff!important;animation:dbHeaderShine 60s linear infinite}
+#mainNav .navbrand h1{font-size:clamp(21.6px,2.88vw,30px)!important;line-height:1.25!important;white-space:nowrap;max-width:100%;color:#fff!important;animation:dbHeaderShine 10s linear infinite}
 @media(max-width:480px){#mainNav .navbrand h1{font-size:clamp(16px,5.52vw,24px)!important}#mainNav{gap:5px!important}}
 @media(max-width:320px){#mainNav .navbrand h1{font-size:clamp(13px,5.2vw,17px)!important}}
-@keyframes dbHeaderShine{0%{text-shadow:-12px 0 8px transparent}1.5%{text-shadow:0 0 10px #b7ffdb,0 0 18px #fff8}3.333%,100%{text-shadow:none}}
-@supports ((background-clip:text) or (-webkit-background-clip:text)){#mainNav .navbrand h1{background-image:linear-gradient(110deg,#fff 40%,#a5f3d0 49%,#fff 58%);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:dbHeaderSweep 60s linear infinite}@keyframes dbHeaderSweep{0%{background-position:100% 0}3.333%,100%{background-position:0% 0}}}
+@keyframes dbHeaderShine{0%{text-shadow:-12px 0 8px transparent}9%{text-shadow:0 0 10px #b7ffdb,0 0 18px #fff8}20%,100%{text-shadow:none}}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){#mainNav .navbrand h1{background-image:linear-gradient(110deg,#fff 40%,#a5f3d0 49%,#fff 58%);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:dbHeaderSweep 10s linear infinite}@keyframes dbHeaderSweep{0%{background-position:100% 0}20%,100%{background-position:0% 0}}}
 @media(prefers-reduced-motion:reduce){#mainNav .navbrand h1{animation:none!important;background:none!important;-webkit-text-fill-color:#fff!important}}
 .directory-sub-card:not(.db-wide){min-height:139px;padding:14px 6px;gap:8px}
 .directory-sub-card span{font-size:38.4px}.directory-sub-card img{width:45.6px;height:45.6px}.directory-sub-card b{font-size:15.6px;overflow-wrap:anywhere;text-align:center}
 .directory-sub-card.db-wide{min-height:110px}.directory-sub-card.db-wide>span{flex-basis:91px;width:91px;height:91px}
 @media(max-width:600px){.directory-sub-card:not(.db-wide){min-height:120px;padding:9px 3px}.directory-sub-card span{font-size:32.4px}.directory-sub-card b{font-size:13.2px}}
 </style>
+
+<style id="db-header-left-drawer-update">
+#mainNav{grid-template-columns:36px minmax(0,1fr) 36px!important;gap:5px!important;min-height:70px!important}
+#mainNav .navbrand{width:100%;justify-content:center;overflow:hidden}
+#mainNav .navbrand>div:not(.logo){min-width:0;width:100%;text-align:center}
+#mainNav .navbrand h1{font-size:clamp(24px,4.3vw,44px)!important;font-weight:900!important;letter-spacing:-.5px!important;line-height:1.15!important}
+@media(max-width:600px){#mainNav .navbrand h1{font-size:clamp(19px,7.3vw,38px)!important;letter-spacing:-.7px!important}}
+#hamburgerMenu.site-menu{display:flex!important;flex-direction:column;position:fixed!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:min(310px,82vw)!important;height:100dvh;max-height:none!important;border-radius:0 16px 16px 0!important;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .35s ease,visibility .35s;animation:none!important;z-index:52;padding:16px;overflow-y:auto;overscroll-behavior:contain}
+#hamburgerMenu.site-menu.open{transform:translateX(0);visibility:visible;pointer-events:auto;animation:none!important}
+#dbDrawerBackdrop{position:fixed;inset:0;background:#0007;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,visibility .35s;z-index:51}
+.left-menu-wrap:has(#hamburgerMenu.open) #dbDrawerBackdrop{opacity:1;visibility:visible;pointer-events:auto}
+#dbDrawerClose{position:sticky;top:0;align-self:flex-end;flex:none;background:#14543f;color:white;border:0;border-radius:8px;width:36px;height:36px;font-size:24px;cursor:pointer;z-index:1}
+@media(prefers-reduced-motion:reduce){#hamburgerMenu.site-menu,#dbDrawerBackdrop{transition:none!important}}
+</style>
+<script>
+(()=>{const menu=document.getElementById('hamburgerMenu');if(!menu)return;const backdrop=document.createElement('div');backdrop.id='dbDrawerBackdrop';backdrop.setAttribute('aria-hidden','true');menu.before(backdrop);backdrop.addEventListener('click',()=>document.getElementById('hamburgerTrigger').click());function ensureClose(){if(menu.querySelector('#dbDrawerClose'))return;const b=document.createElement('button');b.id='dbDrawerClose';b.type='button';b.setAttribute('aria-label','Close navigation');b.textContent='×';b.addEventListener('click',()=>document.getElementById('hamburgerTrigger').click());menu.prepend(b)}ensureClose();new MutationObserver(ensureClose).observe(menu,{childList:true});})();
+</script>

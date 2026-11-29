@@ -735,6 +735,7 @@ body.admin-open #dbBottomNav,body:has(.modal.show) #dbBottomNav,body:has(dialog[
 @media(min-width:801px){#contact .footgrid{grid-template-columns:1.5fr .8fr 1.7fr}}
 @media(min-width:541px) and (max-width:800px){#contact .footgrid{grid-template-columns:1fr 1.5fr}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400&family=Tiro+Bangla&display=swap" rel="stylesheet">
 </head>
 <body>
 <nav class="nav"><div class="wrap navrow" id="mainNav"><div class="menu-wrap left-menu-wrap"><button class="menu-trigger hamburger-trigger" id="hamburgerTrigger" type="button" aria-label="Open site navigation" aria-expanded="false" aria-controls="hamburgerMenu" onclick="toggleHamburgerMenu(event)"><span></span><span></span><span></span></button><div class="site-menu left-site-menu" id="hamburgerMenu" aria-label="Site navigation"></div></div><a class="brand navbrand" href="#home"><div class="logo" id="logoBox">DB</div><div><h1 id="siteName">DURGAPUR BUZZ</h1><small id="tagline" class="hidden">YOUR LOCAL DIGITAL ASSISTANT</small></div></a><div class="menu-wrap right-menu-wrap"><button class="dots-trigger" id="menuTrigger" type="button" aria-label="Open more options" aria-expanded="false" aria-controls="siteMenu" onclick="toggleSiteMenu(event)"><span>⋮</span></button><div class="site-menu" id="siteMenu" aria-label="More options"></div></div></div></nav>
@@ -1929,3 +1930,14 @@ html{scroll-padding-top:var(--db-header-height,70px)}
 #directoryExplorerGrid .directory-sub-card.db-wide{padding:4px!important;gap:8px!important;min-height:110px!important;}
 }
 </style>
+
+<style id="db-bengali-font-update">
+.db-bn-text{font-family:'Noto Serif Bengali','Hind Siliguri',serif!important;font-weight:400!important;}
+.service-shortcut>b.db-bn-text,.more-service-card>b.db-bn-text,.directory-sub-card>b.db-bn-text{font-family:'Tiro Bangla','Noto Serif Bengali',serif!important;font-weight:700!important;font-synthesis:weight;}
+</style>
+<script id="db-bengali-font-detection">
+(()=>{const bn=/[\u0980-\u09FF]/;const skip='script,style,svg,canvas,template,noscript,option';
+function mark(el){if(!el||el.nodeType!==1||el.closest(skip))return;const own=Array.from(el.childNodes).some(n=>n.nodeType===3&&bn.test(n.nodeValue||''));const field=el.matches('input,textarea,select')&&bn.test((el.value||'')+' '+(el.placeholder||''));el.classList.toggle('db-bn-text',!!(own||field));}
+function scan(root){if(root.nodeType!==1)return;mark(root);root.querySelectorAll('*').forEach(mark);}
+scan(document.body);new MutationObserver(records=>{for(const r of records){if(r.type==='characterData'){mark(r.target.parentElement);continue;}if(r.type==='attributes'){mark(r.target);continue;}mark(r.target);for(const n of r.addedNodes)if(n.nodeType===1)scan(n);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','value']});document.addEventListener('input',e=>mark(e.target));document.addEventListener('change',e=>mark(e.target));})();
+</script>

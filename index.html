@@ -838,13 +838,13 @@ function openItemLink(e,encodedUrl,mode,title){
  requestAnimationFrame(()=>{frame.src=url;});
 }
 let currentDetailItem=null;
-function openItemDetail(encodedItem){
+function openItemDetail(encodedItem,isTool=false){
  try{const x=JSON.parse(decodeURIComponent(encodedItem));currentDetailItem=x;
  $('detailTopTitle').textContent=x.title||'DURGAPUR BUZZ';$('detailTitle').textContent=x.title||'';
  $('detailCategory').textContent=x.category||'পরিষেবা';$('detailDescription').textContent=x.description||'এই পরিষেবা সম্পর্কে বিস্তারিত তথ্য।';if($('detailArticleBody'))$('detailArticleBody').textContent=x.fullArticle||'';
  const img=urlOk(x.imageUrl||x.image||x.thumbnailUrl);$('detailImageWrap').innerHTML=img?`<img src="${esc(img)}" alt="${esc(x.title||'')}" style="width:100%;max-height:360px;object-fit:cover;border-radius:16px">`:'';
  $('detailMeta').innerHTML=[x.address?`📍 ${esc(x.address)}`:'',x.phone?`☎ ${esc(x.phone)}`:'',x.dateLabel?`◷ ${esc(x.dateLabel)}`:''].filter(Boolean).join('<br>');
- const u=urlOk(x.url||x.fileUrl);const b=$('detailOpenLink');b.style.display=u?'inline-flex':'none';b.onclick=()=>openItemLink({preventDefault(){}},encodeURIComponent(u),x.openMode||'external',x.title||'DURGAPUR BUZZ');
+ const u=urlOk(x.url||x.fileUrl);const b=$('detailOpenLink');const article=b.closest('article');if(isTool){article.prepend(b);b.style.cssText='margin:0 0 16px;width:100%;justify-content:center;background:#087b51;color:#fff;border-color:#087b51;';}else{article.append(b);b.style.cssText='margin-top:14px';}b.style.display=u?'inline-flex':'none';b.onclick=()=>openItemLink({preventDefault(){}},encodeURIComponent(u),x.openMode||'external',x.title||'DURGAPUR BUZZ');
  $('itemDetailModal').classList.add('show');document.body.style.overflow='hidden';
  }catch(err){console.error('Could not open item details',err)}
 }
@@ -876,7 +876,7 @@ function dbVisitShuffle(items,scope){
 function renderToolsPages(arr,icon,empty){
  const host=$('toolsGrid');const items=goldenFirst(arr);const palettes=['linear-gradient(120deg,#19448c,#3277df)','linear-gradient(120deg,#6742ae,#9566ed)','linear-gradient(120deg,#a63270,#df559b)','linear-gradient(120deg,#806000,#b98b08)','linear-gradient(120deg,#127d75,#168c82)','linear-gradient(120deg,#963b25,#cf613b)','linear-gradient(120deg,#315d95,#5487c6)','linear-gradient(120deg,#267043,#389653)'];
  if(!items.length){host.innerHTML=`<div class="empty">${empty}</div>`;return;}
- const pages=[];for(let i=0;i<items.length;i+=8){pages.push(`<div class="db-tools-page">${items.slice(i,i+8).map(x=>{let hash=0;for(const c of String(x.id||x.title))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;const action=encodeURIComponent(JSON.stringify(x)).replace(/'/g,'%27');return `<button type="button" class="db-tool-tile${x.isGolden===true?' db-golden':''}" style="--tool-bg:${cardPaletteMap[x.cardPalette]||palettes[hash%8]}" onclick="openItemDetail('${action}')"><span class="db-tool-name">${esc(x.title||'')}</span></button>`}).join('')}</div>`)}host.innerHTML=pages.join('');
+ const pages=[];for(let i=0;i<items.length;i+=8){pages.push(`<div class="db-tools-page">${items.slice(i,i+8).map(x=>{let hash=0;for(const c of String(x.id||x.title))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;const action=encodeURIComponent(JSON.stringify(x)).replace(/'/g,'%27');return `<button type="button" class="db-tool-tile${x.isGolden===true?' db-golden':''}" style="--tool-bg:${cardPaletteMap[x.cardPalette]||palettes[hash%8]}" onclick="openItemDetail('${action}',true)"><span class="db-tool-name">${esc(x.title||'')}</span></button>`}).join('')}</div>`)}host.innerHTML=pages.join('');
 }
 function renderGrid(id,arr,icon,empty){if(id==='toolsGrid'){renderToolsPages(arr,icon,empty);return;}let items=id==='blogsGrid'?arr.map(x=>({...x,__blog:true})):arr;$(id).innerHTML=items.length?items.map(x=>itemCard(x,icon)).join(''):`<div class="empty">${empty}</div>`}
 function activeItems(key){return (cache[key]||[]).filter(x=>x.status!=='hidden'&&x.status!=='draft')}

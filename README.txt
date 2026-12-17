@@ -1,18 +1,4 @@
-DURGAPUR BUZZ — About Founder & Developer Update
-
-এই ZIP-এ রয়েছে:
-- index.html (সর্বশেষ Error Fixed + Google verification-ready সংস্করণে এই profile update)
-- sk-nasimuddin-founder.jpg (আপনার দেওয়া Founder photo)
-- google6491f533e8bf61ce.html (Google Search Console verification file)
-
-পরিবর্তন:
-- Three-dot menu-তে “About Developer” নাম বদলে “About Founder & Developer” করা হয়েছে।
-- একই পেজে Developer অংশের উপরে Founder profile যোগ করা হয়েছে:
-  SK NASIMUDDIN — Founder of Durgapur Buzz
-  Instagram: https://www.instagram.com/nasimcreation_?bqrl=aXF0MDVmbTkyazVj
-  Facebook: https://www.facebook.com/share/1KRoUdjTnN/
-- আগের Developer profile, ছবি, project list এবং social links অপরিবর্তিত রাখা হয়েছে।
-- আগের Google verification HTML ফাইলও রাখা হয়েছে।
-
-Upload:
-ZIP extract করে তিনটি ফাইলই GitHub repository root-এ upload/replace করুন। পুরোনো index.html replace করবেন এবং দুইটি image/verification asset root-এ রাখবেন। তারপর GitHub Pages/hosting deploy শেষ হলে About Founder & Developer খুলে পরীক্ষা করুন।
+1. Replace index.html and upload universal-download.js beside it in GitHub.
+2. Share menu uses compact branded icons; browser button removed.
+3. Deploy worker/worker.js as a Cloudflare Worker, bind a KV namespace named DOWNLOADS. Set ALLOWED_ORIGINS to comma-separated exact origins of your trusted tools. Add rate limiting before public deployment (Origin is not authentication). KV expiry is 120 seconds; temporary server transfer requires user consent. Maximum 10 MiB. KV eventual consistency may delay availability. Do not use for sensitive files without reviewing privacy and access requirements.
+4. In EACH owned tool include universal-download.js and set window.DB_DOWNLOAD_ENDPOINT to the deployed HTTPS Worker origin. Replace its blob download handler with await dbDownloadFile(blob, filename), handling errors visibly. External cross-origin tools cannot be modified from the portal. Existing ordinary HTTPS links remain unchanged. No automatic interception of third-party downloads. Test on actual Android WebView before rollout.

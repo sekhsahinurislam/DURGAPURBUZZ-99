@@ -811,7 +811,7 @@ async function homePopupStart(){if(hpStarted)return;hpStarted=true;if(!hpHome())
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <div id="itemDetailModal" class="modal" style="z-index:99990;padding:0;align-items:stretch;background:#f2f6f5"><div class="modalbox" style="width:100%;height:100dvh;max-width:none;max-height:100dvh;border:0;border-radius:0;padding:0;background:#f7faf9;color:#183b32;overflow:auto;box-shadow:none"><div style="position:sticky;top:0;z-index:2;background:#064b3b;color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;min-height:42px"><strong id="detailTopTitle" style="font-size:14px">DURGAPUR BUZZ</strong><button class="btn ghost" style="padding:5px 10px;font-size:12px;border-color:#57917e" onclick="closeItemDetail()">বন্ধ করুন ✕</button></div><article style="max-width:900px;margin:0 auto;padding:18px 16px 40px"><div id="detailImageWrap"></div><span id="detailCategory" class="badge" style="margin-top:12px;background:#e2f5ec;color:#168254;border:0"></span><h1 id="detailTitle" style="font-size:clamp(25px,5vw,38px);line-height:1.25;color:#163c32;margin:10px 0"></h1><p id="detailDescription" style="font-size:18px;line-height:1.85;color:#53665f;white-space:pre-wrap"></p><div id="detailArticleBody" style="font-size:17px;line-height:1.95;color:#263d35;white-space:pre-wrap;overflow-wrap:anywhere"></div><div id="detailMeta" style="color:#64766e;line-height:1.9;margin:14px 0"></div><button id="detailOpenLink" class="btn primary" style="margin-top:14px" type="button">লিংক খুলুন ↗</button></article></div></div>
 <div id="menuTextModal" class="modal" style="z-index:99995;padding:0;align-items:stretch"><div id="menuTextScroll" class="modalbox" style="width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;overflow:auto;padding:0"><div class="modalhead" style="position:sticky;top:0;background:#fff;z-index:2;padding:12px;gap:12px"><button class="btn ghost" onclick="closeModal('menuTextModal')">← ফিরে যান</button><strong id="menuTextTitle" style="overflow-wrap:anywhere"></strong></div><article id="menuTextBody" style="max-width:850px;margin:auto;padding:20px 16px 100px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap"></article></div></div>
-<div id="internalLinkModal" class="modal internal-fullscreen" style="z-index:99999"><div class="modalbox internal-fullscreen-box"><div class="modalhead"><strong id="internalLinkTitle">DURGAPUR BUZZ</strong><button class="btn ghost" type="button" onclick="closeInternalLink()">বন্ধ করুন ✕</button></div><iframe id="internalLinkFrame" title="Website content" allow="fullscreen; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><script>
+<div id="internalLinkModal" class="modal internal-fullscreen" style="z-index:99999"><div class="modalbox internal-fullscreen-box"><div class="modalhead"><strong id="internalLinkTitle">DURGAPUR BUZZ</strong><button class="btn ghost" type="button" onclick="dbOpenToolBrowser()">ব্রাউজারে খুলুন ↗</button><button class="btn ghost" type="button" onclick="closeInternalLink()">বন্ধ করুন ✕</button></div><iframe id="internalLinkFrame" title="Website content" allow="fullscreen; clipboard-read; clipboard-write; web-share" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div><script>
 // Existing DURGAPUR BUZZ Firebase project and Super Admin identity retained.
 const firebaseConfig={apiKey:"AIzaSyCtdtcz0-COkUyiVltSfjqvLJKSJUfFdnQ",authDomain:"durgapur-buzz.firebaseapp.com",projectId:"durgapur-buzz",storageBucket:"durgapur-buzz.firebasestorage.app",messagingSenderId:"497404708557",appId:"1:497404708557:web:ffa4bd20ab45d836c84b84",measurementId:"G-GE37SBVT9K"};
 const ADMIN_UID="QdERp0w3SAaS18UWc7qkjIXZmii2";
@@ -823,12 +823,13 @@ function toast(m){$('toast').textContent=m;$('toast').classList.add('show');setT
 function urlOk(u){try{let x=new URL(u);return ['http:','https:'].includes(x.protocol)?x.href:''}catch{return ''}}
 function openModal(id){$(id).classList.add('show');if(id==='adminModal')document.documentElement.classList.add('admin-open'),document.body.classList.add('admin-open')}function closeModal(id){if(id==='menuTextModal'&&new URLSearchParams(location.search).has('page')){const u=new URL(location.href);u.searchParams.delete('page');history.replaceState(null,'',u.href)}$(id).classList.remove('show');if(id==='adminModal')document.documentElement.classList.remove('admin-open'),document.body.classList.remove('admin-open')}
 const cardPaletteMap={blue:'linear-gradient(120deg,#155eb6,#3855d6,#7541df)',teal:'linear-gradient(120deg,#08657f,#079b8d,#287bd0)',purple:'linear-gradient(120deg,#6928d0,#a51bb1,#d51c80)',orange:'linear-gradient(120deg,#d94d37,#e66c3d,#ef9a45)',green:'linear-gradient(120deg,#087b61,#15966b,#38b978)',indigo:'linear-gradient(120deg,#253f9c,#4a43d8,#803de0)',red:'linear-gradient(120deg,#b72b3d,#e34d42,#f17a49)',none:''};
-let internalLinkPreviousOverflow='',internalLinkPreviousScroll=0;
+let internalLinkPreviousOverflow='',internalLinkPreviousScroll=0,dbCurrentToolUrl='';
+function dbOpenToolBrowser(){if(!dbCurrentToolUrl)return;const w=window.open(dbCurrentToolUrl,'_blank');if(!w)location.href=dbCurrentToolUrl;} 
 function openItemLink(e,encodedUrl,mode,title){
  e.preventDefault();
  const url=urlOk(decodeURIComponent(encodedUrl));if(!url)return;
  if(mode!=='internal'){const w=window.open(url,'_blank','noopener,noreferrer');if(!w)location.href=url;return;}
- const modal=$('internalLinkModal'),frame=$('internalLinkFrame');
+ dbCurrentToolUrl=url;const modal=$('internalLinkModal'),frame=$('internalLinkFrame');
  internalLinkPreviousOverflow=document.body.style.overflow;
  internalLinkPreviousScroll=window.scrollY||window.pageYOffset||0;
  $('internalLinkTitle').textContent=title||'DURGAPUR BUZZ';
@@ -942,7 +943,7 @@ async function shareEvent(eventId){
  const title=ev.title||'DURGAPUR BUZZ Event',url=eventShareUrl(ev.id);
  const details=[ev.description||'',ev.eventDate?'তারিখ: '+ev.eventDate:'',ev.eventTime?'সময়: '+ev.eventTime:'',ev.location?'স্থান: '+ev.location:''].filter(Boolean).join('\n');
  if(navigator.share){try{await navigator.share({title,text:title+(details?'\n'+details:'')+'\nDURGAPUR BUZZ',url});return;}catch(e){if(e.name==='AbortError')return;}}
- try{await navigator.clipboard.writeText(url);toast('Event link কপি হয়েছে');}catch(e){window.prompt('Event link কপি করুন:',url);}
+ dbShareMenu(title,url,details);
 }
 let eventDeepLinkHandled=false;
 function openSharedEvent(){
@@ -1759,7 +1760,7 @@ for(const [p,load,edit] of [['di',loadDirectoryListingAdmin,editDirectoryListing
 </style><script>
 (function(){
  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>';
- function button(source,id,title){const b=document.createElement('button');b.type='button';b.className='db-list-share';b.title='Share';b.setAttribute('aria-label','শেয়ার করুন');b.innerHTML=icon;b.onclick=async e=>{e.preventDefault();e.stopPropagation();const u=new URL(location.origin+location.pathname);u.searchParams.set('listing',source+':'+id);try{if(navigator.share){await navigator.share({title:title||'Durgapur Buzz',url:u.href});return;}}catch(err){if(err.name==='AbortError')return;}try{await navigator.clipboard.writeText(u.href);toast('লিংক কপি হয়েছে');}catch(err){window.prompt('লিংক কপি করুন',u.href);}};return b;}
+ function button(source,id,title){const b=document.createElement('button');b.type='button';b.className='db-list-share';b.title='Share';b.setAttribute('aria-label','শেয়ার করুন');b.innerHTML=icon;b.onclick=async e=>{e.preventDefault();e.stopPropagation();const u=new URL(location.origin+location.pathname);u.searchParams.set('listing',source+':'+id);try{if(navigator.share){await navigator.share({title:title||'Durgapur Buzz',url:u.href});return;}}catch(err){if(err.name==='AbortError')return;}dbShareMenu(title||'Durgapur Buzz',u.href);};return b;}
  function wrap(el,source,id,title){if(!el||!id||el.parentElement.classList.contains('db-share-wrap'))return;const w=document.createElement('div');w.className='db-share-wrap';el.before(w);w.append(el,button(source,id,title));}
  const renderDir=renderDirectoryExplorer;renderDirectoryExplorer=function(){renderDir();if(dbDirectoryPending)return;const cur=directoryTrail.at(-1),grid=$('directoryExplorerGrid');if(!cur||!grid)return;if(cur.kind==='detail'){const x=cur.item,el=grid.querySelector('.directory-detail-card');if(x&&el)el.append(button(x.sourceCollection,x.id,x.title));return;}};
  function decorate(host,selector,fn,source,items){$(host)?.querySelectorAll(selector).forEach(el=>{const m=(el.getAttribute('onclick')||'').match(new RegExp(fn+"\\('([^']+)'\\)"));const x=m&&items.find(v=>v.id===m[1]);if(x)wrap(el,source,x.id,x.title||x.name);});}
@@ -1776,7 +1777,16 @@ for(const [p,load,edit] of [['di',loadDirectoryListingAdmin,editDirectoryListing
  document.addEventListener('DOMContentLoaded',openSharedListing,{once:true});
 })();
 </script>
-</body></html>
+<style>#dbShareSheet{position:fixed;inset:0;z-index:2147483647;background:#0008;display:flex;align-items:flex-end;justify-content:center}#dbShareSheet[hidden]{display:none}#dbShareSheet section{background:#fff;color:#18352c;width:min(100%,480px);padding:20px;border-radius:20px 20px 0 0;box-sizing:border-box}#dbShareSheet .dbShareOptions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}#dbShareSheet a,#dbShareSheet button{font:inherit;padding:12px;border:1px solid #b9d4c9;border-radius:10px;background:#f3faf7;color:#145b44;text-align:center;text-decoration:none;cursor:pointer}#dbShareSheet input{width:100%;box-sizing:border-box;margin:8px 0}</style>
+<script>
+function dbShareMenu(title,url,details=''){
+ document.getElementById('dbShareSheet')?.remove();
+ const host=document.createElement('div');host.id='dbShareSheet';host.innerHTML='<section role="dialog" aria-label="শেয়ার করুন"><strong>শেয়ার করুন</strong><div class="dbShareOptions"></div><input readonly aria-label="Share link"><button type="button" data-close>বন্ধ করুন</button></section>';
+ const options=host.querySelector('.dbShareOptions'),message=[title,details,url].filter(Boolean).join('\n');
+ for(const [label,href] of [['WhatsApp','https://wa.me/?text='+encodeURIComponent(message)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)],['Telegram','https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(title)],['Email','mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(message)]]){const a=document.createElement('a');a.textContent=label;a.href=href;a.target='_blank';a.rel='noopener noreferrer';options.append(a);}
+ const copy=document.createElement('button');copy.textContent='Copy Link';copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);copy.textContent='কপি হয়েছে';}catch(e){const i=host.querySelector('input');i.select();try{if(document.execCommand('copy'))copy.textContent='কপি হয়েছে';}catch(e){}}};options.append(copy);host.querySelector('input').value=url;host.querySelector('[data-close]').onclick=()=>host.remove();host.onclick=e=>{if(e.target===host)host.remove()};document.body.append(host);
+}
+</script></body></html>
 
 <style>
 /* Header and clean image-only hero slider */

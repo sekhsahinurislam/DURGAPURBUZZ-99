@@ -1,5 +1,5 @@
 /* Include this script in each tool that generates files. Set endpoint after deployment. */
-window.DB_DOWNLOAD_ENDPOINT = window.DB_DOWNLOAD_ENDPOINT || '';
+window.DB_DOWNLOAD_ENDPOINT = window.DB_DOWNLOAD_ENDPOINT || 'https://durgapurbuzz-download.sekhsahinurislam.workers.dev';
 window.dbDownloadFile = async function(blob, filename='download') {
   if (!(blob instanceof Blob)) throw new TypeError('Expected Blob');
   const endpoint = window.DB_DOWNLOAD_ENDPOINT;
